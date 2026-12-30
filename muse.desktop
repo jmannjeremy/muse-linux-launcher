@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Muse
+Comment=Your personal Muse agent
+Exec=muse
+Icon=muse
+Terminal=false
+Categories=Network;Chat;Utility;
+StartupWMClass=Muse

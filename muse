@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Muse Linux launcher: opens muse.ai in its own app window with a
+# dedicated profile, so you log in once and it stays logged in,
+# separate from your regular browser.
+set -euo pipefail
+
+URL="https://muse.ai"
+PROFILE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/muse-linux/profile"
+mkdir -p "$PROFILE_DIR"
+
+# Chromium-family browsers support --app= for a chromeless app window.
+for browser in chromium chromium-browser google-chrome google-chrome-stable brave-browser microsoft-edge; do
+  if command -v "$browser" >/dev/null 2>&1; then
+    exec "$browser" \
+      --app="$URL" \
+      --user-data-dir="$PROFILE_DIR" \
+      --class=Muse \
+      --no-first-run \
+      "$@"
+  fi
+done
+
+# Firefox fallback: dedicated profile, plain window (no app mode).
+if command -v firefox >/dev/null 2>&1; then
+  exec firefox --profile "$PROFILE_DIR" --new-window "$URL" "$@"
+fi
+
+echo "Muse launcher: no supported browser found." >&2
+echo "Install Chromium, Google Chrome, Brave, Edge, or Firefox, then run 'muse' again." >&2
+exit 1
